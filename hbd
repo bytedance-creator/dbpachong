@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>生日快乐 🎂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 20px;
+  background:radial-gradient(circle at 50% 0%,#3a1c71 0%,#1a0b33 45%,#08030f 100%);
+  color:#fff;
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;
+}
+
+/* ---------- 星空 ---------- */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2.4s infinite ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.1)}}
+
+/* ---------- 撒花画布 ---------- */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+
+/* ---------- 开场遮罩 ---------- */
+#start{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(circle at 50% 40%,#3a1c71,#08030f 78%);
+  transition:opacity .8s ease,visibility .8s;
+}
+#start.hide{opacity:0;visibility:hidden}
+.gift-btn{
+  width:112px;height:112px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.06);
+  font-size:46px;line-height:1;color:#fff;cursor:pointer;
+  backdrop-filter:blur(6px);
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,143,171,.6)}
+  50%{transform:scale(1.06);box-shadow:0 0 0 22px rgba(255,143,171,0)}
+}
+.start-tip{font-size:14px;letter-spacing:4px;color:rgba(255,255,255,.55)}
+
+/* ---------- 主体 ---------- */
+.main{
+  position:relative;z-index:10;text-align:center;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .9s ease .2s,transform .9s ease .2s;
+}
+.main.show{opacity:1;transform:translateY(0)}
+
+.title{
+  font-size:clamp(30px,8vw,48px);font-weight:800;letter-spacing:2px;
+  background:linear-gradient(90deg,#ffd166,#ff8fab,#a78bfa,#67e8f9,#ffd166);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:flow 6s linear infinite;
+}
+@keyframes flow{to{background-position:300% 0}}
+
+.msg{
+  margin-top:20px;font-size:16px;line-height:2;letter-spacing:.5px;
+  color:rgba(255,255,255,.88);white-space:pre-wrap;min-height:130px;
+}
+.cursor{
+  display:inline-block;width:2px;height:1em;margin-left:2px;
+  background:#ffd166;vertical-align:-2px;
+  animation:blink .8s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- 蛋糕 ---------- */
+.cake{
+  position:relative;width:200px;height:200px;
+  margin:6px auto 0;cursor:pointer;
+  transition:transform .2s ease;
+}
+.cake:active{transform:scale(.96)}
+.cake .bottom{
+  position:absolute;bottom:0;left:0;width:200px;height:76px;
+  background:linear-gradient(#ffc2d1,#ff8fab);
+  border-radius:10px 10px 16px 16px;
+  box-shadow:0 12px 34px rgba(255,143,171,.35),inset 0 -8px 0 rgba(0,0,0,.07);
+}
+.cake .top{
+  position:absolute;bottom:76px;left:24px;width:152px;height:50px;
+  background:linear-gradient(#fff7f9,#ffd6e0);
+  border-radius:14px 14px 6px 6px;
+  box-shadow:inset 0 -6px 0 rgba(255,143,171,.22);
+}
+.cake .candle{
+  position:absolute;bottom:126px;left:50%;margin-left:-5px;
+  width:10px;height:42px;border-radius:4px;
+  background:repeating-linear-gradient(45deg,#fff 0 6px,#ff8fab 6px 12px);
+}
+.cake .flame{
+  position:absolute;bottom:166px;left:50%;margin-left:-9px;
+  width:18px;height:26px;
+  background:radial-gradient(circle at 50% 78%,#fff 0%,#ffe066 32%,#ff9f1c 68%,#ff5400 100%);
+  border-radius:50% 50% 42% 42% / 66% 66% 34% 34%;
+  box-shadow:0 0 28px 10px rgba(255,166,0,.55);
+  transform-origin:50% 100%;
+  animation:flicker .28s infinite alternate;
+  transition:opacity .5s ease,transform .5s ease,box-shadow .5s ease;
+}
+@keyframes flicker{
+  from{transform:scale(1) rotate(-2deg)}
+  to{transform:scale(1.08,.94) rotate(2deg)}
+}
+.cake.blown .flame{opacity:0;transform:scale(.15);animation:none;box-shadow:none}
+
+.tip{margin-top:14px;font-size:13px;color:rgba(255,255,255,.5);letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<canvas id="confetti"></canvas>
+
+<!-- 开场遮罩 -->
+<div id="start">
+  <button class="gift-btn" id="giftBtn">🎁</button>
+  <p class="start-tip">点我，有惊喜</p>
+</div>
+
+<!-- 主体 -->
+<main class="main" id="main">
+  <h1 class="title">生日快乐</h1>
+  <p class="msg" id="msg"></p>
+
+  <div class="cake" id="cake">
+    <div class="flame"></div>
+    <div class="candle"></div>
+    <div class="top"></div>
+    <div class="bottom"></div>
+  </div>
+
+  <p class="tip" id="tip">点一下蛋糕，吹灭蜡烛 🕯️</p>
+</main>
+
+<!-- 背景音乐：把 bgm.mp3 放在同一目录，没有就删掉这三行 -->
+<audio id="bgm" loop preload="none">
+  <source src="bgm.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ---------- 1. 生成星空 ---------- */
+(function () {
+  const box = document.querySelector('.stars');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 2.4) + 's';
+    frag.appendChild(s);
+  }
+  box.appendChild(frag);
+})();
+
+/* ---------- 2. 撒花粒子系统 ---------- */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, parts = [], rafId = null;
+const COLORS = ['#ffd166', '#ff8fab', '#a78bfa', '#67e8f9', '#86efac', '#ffffff', '#fb7185'];
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function makeParticle(x, y, power) {
+  return {
+    x, y,
+    vx: (Math.random() - 0.5) * 14 * power,
+    vy: (Math.random() * -14 - 4) * power,
+    w: Math.random() * 9 + 4,
+    h: Math.random() * 5 + 3,
+    color: COLORS[(Math.random() * COLORS.length) | 0],
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.35,
+    round: Math.random() < 0.35
+  };
+}
+
+function burst(n, x, y, power = 1) {
+  for (let i = 0; i < n; i++) parts.push(makeParticle(x, y, power));
+  if (!rafId) rafId = requestAnimationFrame(loop);
+}
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.vy += 0.35;        // 重力
+    p.vx *= 0.992;       // 空气阻力
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+
+    if (p.y > H + 60) { parts.splice(i, 1); continue; }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if (p.round) {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    }
+    ctx.restore();
+  }
+  if (parts.length) {
+    rafId = requestAnimationFrame(loop);
+  } else {
+    rafId = null;
+    ctx.clearRect(0, 0, W, H);
+  }
+}
+
+/* ---------- 3. 打字机祝福语 ---------- */
+const msgEl = document.getElementById('msg');
+const textNode = document.createTextNode('');
+const cursor = document.createElement('span');
+cursor.className = 'cursor';
+msgEl.append(textNode, cursor);
+
+/* ✏️ 改这里：你的祝福语，\n 是换行 */
+const TEXT = `
+生日快乐！🎂
+
+Happy Birthday!!!`;
+
+let typing = false;
+function typeText() {
+  if (typing) return;
+  typing = true;
+  let i = 0;
+  (function tick() {
+    if (i >= TEXT.length) { cursor.style.display = 'none'; return; }
+    const ch = TEXT[i++];
+    textNode.nodeValue += ch;
+    setTimeout(tick, ch === '\n' ? 280 : 62);
+  })();
+}
+
+/* ---------- 4. 开场按钮 ---------- */
+const startScreen = document.getElementById('start');
+const giftBtn = document.getElementById('giftBtn');
+const mainEl = document.getElementById('main');
+const bgm = document.getElementById('bgm');
+
+giftBtn.addEventListener('click', () => {
+  startScreen.classList.add('hide');
+  mainEl.classList.add('show');
+
+  // 播放音乐（浏览器要求必须由用户点击后才能播）
+  if (bgm) { bgm.volume = 0.5; bgm.play().catch(() => {}); }
+
+  typeText();
+
+  // 开场两侧小撒花
+  setTimeout(() => {
+    burst(60, W * 0.15, H * 0.7, 0.8);
+    burst(60, W * 0.85, H * 0.7, 0.8);
+  }, 400);
+});
+
+/* ---------- 5. 吹蜡烛 ---------- */
+const cake = document.getElementById('cake');
+const tip = document.getElementById('tip');
+let blown = false;
+
+cake.addEventListener('click', () => {
+  if (blown) return;
+  blown = true;
+  cake.classList.add('blown');
+  tip.textContent = '愿望已经收到啦 ✨';
+
+  burst(120, W / 2, H / 2, 1);
+  setTimeout(() => burst(90, W * 0.25, H * 0.45, 0.9), 180);
+  setTimeout(() => burst(90, W * 0.75, H * 0.45, 0.9), 360);
+  setTimeout(() => burst(90, W * 0.5, H * 0.3, 1.1), 540);
+});
+</script>
+</body>
+</html>
